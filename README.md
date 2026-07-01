@@ -3,6 +3,7 @@
 **Author:** Jashanpreet Singh
 
 ## 🌍 Project Overview
+<img src="https://github.com/idkjashan/cross-season-matching/blob/main/outputs/matches/match_43.png"  style="width: 100%;">
 An end-to-end computer vision pipeline that matches Summer query images to Winter reference images and calculates the geometric transformation (Homography). The pipeline uses deep-feature matching (SuperPoint + LightGlue) and is optimized with **TensorRT (FP16)** to achieve real-time execution (< 50ms per frame).
 
 **Dataset Note:** I have included some sample images from the **CMU Seasons Dataset** in the `data/` folder, along with some processed visual proofs in the `outputs/` folder. The pipeline processes images at a `640x480` resolution because it perfectly maintains the exact aspect ratio of the original `1024x768` CMU dataset images, ensuring no geometric distortion while fitting optimal TensorRT tensor dimensions.
