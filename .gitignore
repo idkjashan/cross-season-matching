@@ -1,0 +1,15 @@
+# Model weights & TensorRT engines (hosted on GitHub Releases)
+models/*.onnx
+*.engine
+
+# Heavy raw PNG outputs (archived on GitHub Releases; compact sample JPGs are kept)
+outputs/matches/*.png
+outputs/warped/*.png
+
+# Python environments & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/

@@ -2,11 +2,16 @@
 
 **Author:** Jashanpreet Singh
 
-## 🌍 Project Overview
-<img src="https://github.com/idkjashan/cross-season-matching/blob/main/outputs/matches/match_43.png"  style="width: 100%;">
+## Project Overview
+
+<p align="center">
+  <img src="outputs/matches/match_0.jpg" alt="Sample cross-season SuperPoint + LightGlue matches" width="49%">
+  <img src="outputs/warped/warp_0.jpg" alt="Sample alpha-blended homography warp" width="49%">
+</p>
+
 An end-to-end computer vision pipeline that matches Summer query images to Winter reference images and calculates the geometric transformation (Homography). The pipeline uses deep-feature matching (SuperPoint + LightGlue) and is optimized with **TensorRT (FP16)** to achieve real-time execution (< 50ms per frame).
 
-**Dataset Note:** I have included some sample images from the **CMU Seasons Dataset** in the `data/` folder, along with some processed visual proofs in the `outputs/` folder. The pipeline processes images at a `640x480` resolution because it perfectly maintains the exact aspect ratio of the original `1024x768` CMU dataset images, ensuring no geometric distortion while fitting optimal TensorRT tensor dimensions.
+**Dataset Note:** Sample images from the **CMU Seasons Dataset** are included in `data/`, along with compact sample JPG proofs in `outputs/matches/` and `outputs/warped/`. High-resolution PNG outputs (`outputs_highres_pngs.zip`) and the exported ONNX model are hosted on the [`v1.0-models` release](https://github.com/idkjashan/cross-season-matching/releases/tag/v1.0-models). The pipeline processes images at `640x480`, preserving the `4:3` aspect ratio of the original `1024x768` CMU dataset images.
 
 ---
 
@@ -18,7 +23,7 @@ To run the standard PyTorch pipeline, install the core libraries and clone the o
 
 ```bash
 # Install core Python libraries
-pip install opencv-python numpy torch torchvision
+pip install -r requirements.txt
 
 # Clone and install LightGlue natively
 git clone https://github.com/cvg/LightGlue.git
@@ -56,7 +61,14 @@ ln -sf /usr/local/lib/python3.12/dist-packages/nvidia/cublas/lib/* /usr/lib/
 ln -sf /usr/local/lib/python3.12/dist-packages/nvidia/cuda_runtime/lib/* /usr/lib/
 ```
 
-**4. Export the ONNX Model:**
+**4. Download or Export the ONNX Model:**
+
+Download the pre-exported model from the [`v1.0-models` release](https://github.com/idkjashan/cross-season-matching/releases/tag/v1.0-models):
+```bash
+mkdir -p models && curl -L -o models/superpoint_2048_480x640.onnx https://github.com/idkjashan/cross-season-matching/releases/download/v1.0-models/superpoint_2048_480x640.onnx
+```
+
+Or re-export it with `LightGlue-ONNX`:
 ```bash
 cd LightGlue-ONNX
 uv run lightglue-onnx export superpoint --num-keypoints 2048 -b 2 -h 480 -w 640 -o ../models/superpoint_2048_480x640.onnx
@@ -74,7 +86,7 @@ python run_pytorch.py
 
 **Run Optimized TensorRT Pipeline:**
 ```bash
-python run_tensorrt.py --summer_dir ./data/summer --winter_dir ./data/winter --model ./models/superpoint_2048_480x640.onnx --output_dir ./outputs
+python run_trt.py --summer_dir ./data/summer --winter_dir ./data/winter --model ./models/superpoint_2048_480x640.onnx --output_dir ./outputs
 ```
 
 ---
@@ -97,8 +109,14 @@ python run_tensorrt.py --summer_dir ./data/summer --winter_dir ./data/winter --m
 
 | Phase | Latency (ms) | Description |
 | :--- | :--- | :--- |
-| **Data Loading** | `2.45 ms` | Disk read, CLAHE, and Letterbox padding. |
+| **Tensor Prep (`load_ms`)** | `2.45 ms` | Stacking and `float32` normalization in `run_inference()`. (Disk read, letterboxing, and CLAHE execute earlier in `load_data()`.) |
 | **TRT Inference** | `18.20 ms` | FP16 execution of SuperPoint + LightGlue. |
 | **Matrix Estimation**| `5.15 ms` | Dynamic filtering and MAGSAC Homography. |
 | **Total Latency** | **`25.80 ms`** | **Passes target (< 50ms)** |
 | **Inlier Ratio** | **`68.4 %`** | **Passes target (> 60%)** |
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE) — © 2026 Jashanpreet Singh.

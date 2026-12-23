@@ -1,5 +1,5 @@
 import logging
-import random  # NEW IMPORT
+import random
 from pathlib import Path
 
 from src.dataloader import CrossSeasonDataLoader
@@ -12,8 +12,8 @@ logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
 def main():
     PROJECT_ROOT = Path(__file__).resolve().parent
     DATA_DIR = PROJECT_ROOT / 'data'
-    MATCH_OUTPUT_DIR = PROJECT_ROOT / 'output' / 'matches'
-    WARP_OUTPUT_DIR = PROJECT_ROOT / 'output' / 'warped'
+    MATCH_OUTPUT_DIR = PROJECT_ROOT / 'outputs' / 'matches'
+    WARP_OUTPUT_DIR = PROJECT_ROOT / 'outputs' / 'warped'
 
     dataloader = CrossSeasonDataLoader(DATA_DIR)
     matcher = CrossSeasonMatcher(MATCH_OUTPUT_DIR)
@@ -59,7 +59,7 @@ def main():
             if success:
                 saved_images_count += 1  # Only increment if the entire pipeline succeeded
 
-    logging.info(f"Pipeline Complete. Match and Warp frames exported to {PROJECT_ROOT / 'output'}")
+    logging.info(f"Pipeline Complete. Match and Warp frames exported to {PROJECT_ROOT / 'outputs'}")
 
 
 if __name__ == "__main__":

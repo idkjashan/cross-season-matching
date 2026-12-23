@@ -1,14 +1,10 @@
 import time
 import logging
 import argparse
-import os
 import cv2
 import re
 import numpy as np
 from pathlib import Path
-import sys
-
-is_notebook = 'ipykernel' in sys.modules or 'google.colab' in sys.modules
 
 from polygraphy.backend.common import BytesFromPath
 from polygraphy.backend.trt import (
@@ -171,7 +167,6 @@ class CrossSeasonPipeline:
                 scores = mscores.flatten()
 
                 #  DYNAMIC CONFIDENCE SCORING
-                TARGET_MATCHES = 20
                 MIN_THRESH = 0.10
                 MAX_THRESH = 0.85
 
@@ -242,10 +237,7 @@ if __name__ == "__main__":
     parser.add_argument("--model", type=str, default="./models/superpoint_2048_480x640.onnx", help="Path to ONNX model")
     parser.add_argument("--output_dir", type=str, default="./outputs", help="Output directory for visualizations")
 
-    if is_notebook:
-        args = parser.parse_args([])
-    else:
-        args = parser.parse_args()
+    args = parser.parse_args()
 
     pipeline = CrossSeasonPipeline(args.summer_dir, args.winter_dir, args.model, args.output_dir)
     pipeline.load_data()

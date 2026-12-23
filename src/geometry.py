@@ -1,6 +1,6 @@
 """
 Cross-Season Geometric Transformation (Task 2)
-Author: Jashanpreet Singh | Roll No: 24134015
+Author: Jashanpreet Singh
 """
 import cv2
 import numpy as np

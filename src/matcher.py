@@ -41,7 +41,7 @@ class CrossSeasonMatcher:
         return points_summer, points_winter
 
     def filter_and_visualize(self, img_summer, img_winter, pts_summer, pts_winter, filename, save_index):
-        if len(pts_summer) < 4:
+        if len(pts_summer) < 8:
             return None
 
         # Robust RANSAC estimation for extreme seasonal shifts
